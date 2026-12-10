@@ -1,0 +1,8 @@
+transaction_id,customer_id,amount,transaction_type,location,timestamp,status
+TXN001,CUST001,250.00,Transfer,Accra,2026-12-01 09:15:00,Successful
+TXN002,CUST002,1500.00,Withdrawal,Kumasi,2026-12-01 10:30:00,Successful
+TXN003,CUST001,75.50,Payment,Accra,2026-12-01 11:45:00,Successful
+TXN004,CUST003,12500.00,Transfer,Tema,2026-12-01 12:20:00,Pending
+TXN005,CUST004,450.00,Payment,Accra,2026-12-01 13:10:00,Successful
+TXN006,CUST002,25000.00,Transfer,Kumasi,2026-12-01 14:05:00,Successful
+TXN004,CUST003,12500.00,Transfer,Tema,2026-12-01 12:20:00,Pending
