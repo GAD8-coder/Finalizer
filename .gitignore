@@ -11,3 +11,6 @@ __pycache__/
 
 # Test and development cache
 .pytest_cache/
+
+# SQLite database files
+data/*.db
