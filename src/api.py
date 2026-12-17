@@ -13,9 +13,19 @@ def home():
     return {"message": "Welcome to Finalizer API!"}
 
 @app.get("/transactions", response_model=list[Transaction])
-def get_transactions():
-    transactions = fetch_transactions()
+def get_transactions(
+    customer_id: str = None,
+    status: str = None,
+    transaction_type: str = None
+):
+    transactions = fetch_transactions(
+        customer_id=customer_id,
+        status=status,
+        transaction_type=transaction_type
+    )
+
     return transactions
+
 
 @app.post("/transactions", response_model=Transaction, status_code=201)
 def create_transaction(transaction: Transaction):

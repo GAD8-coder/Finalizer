@@ -112,15 +112,37 @@ def import_transactions():
     return imported_count, rejected_records
 
 # Fetch transactions from the database and return them as a list of dictionaries.
-def fetch_transactions():
+def fetch_transactions(
+    customer_id: str = None,
+    status: str = None,
+    transaction_type: str = None
+):
     connection = get_connection()
 
     try:
-        cursor = connection.execute("""
+        query = """
             SELECT *
             FROM transactions
-            ORDER BY timestamp
-        """)
+            WHERE 1=1
+        """
+
+        parameters = []
+
+        if customer_id is not None:
+            query += " AND customer_id = ?"
+            parameters.append(customer_id)
+
+        if status is not None:
+            query += " AND status = ?"
+            parameters.append(status)
+
+        if transaction_type is not None:
+            query += " AND transaction_type = ?"
+            parameters.append(transaction_type)
+
+        query += " ORDER BY timestamp"
+
+        cursor = connection.execute(query, parameters)
 
         transactions = cursor.fetchall()
 
@@ -128,7 +150,6 @@ def fetch_transactions():
 
     finally:
         connection.close()
-
 
 def insert_transaction(transaction: dict):
     connection = get_connection()
