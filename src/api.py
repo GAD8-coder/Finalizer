@@ -1,9 +1,12 @@
 import sqlite3
 from fastapi import FastAPI , HTTPException
-from src.schemas import Transaction
-from src.database import fetch_transactions, insert_transaction
-
-
+from src.schemas import Transaction, TransactionUpdate
+from src.database import (
+    fetch_transactions,
+    fetch_transaction_by_id,
+    insert_transaction,
+    update_transaction
+)
 app = FastAPI()
 
 
@@ -38,3 +41,40 @@ def create_transaction(transaction: Transaction):
             status_code=409,
             detail="Transaction ID already exists"
         )
+
+
+
+@app.patch("/transactions/{transaction_id}", response_model=Transaction)
+def edit_transaction(
+    transaction_id: str,
+    updates: TransactionUpdate
+):
+    updated_fields = updates.model_dump(
+        mode="json",
+        exclude_unset=True
+    )
+
+    if not updated_fields:
+        raise HTTPException(
+            status_code=400,
+            detail="No update fields provided"
+        )
+
+    if any(value is None for value in updated_fields.values()):
+        raise HTTPException(
+            status_code=422,
+            detail="Update fields cannot be null"
+        )
+
+    affected_rows = update_transaction(
+        transaction_id,
+        updated_fields
+    )
+
+    if affected_rows == 0:
+        raise HTTPException(
+            status_code=404,
+            detail="Transaction not found"
+        )
+
+    return fetch_transaction_by_id(transaction_id)

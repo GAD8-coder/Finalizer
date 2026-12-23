@@ -180,3 +180,79 @@ def insert_transaction(transaction: dict):
 
     finally:
         connection.close()
+
+
+def update_transaction(transaction_id: str, updates: dict):
+    connection = get_connection()
+
+    allowed_fields = {
+        "customer_id",
+        "amount",
+        "transaction_type",
+        "location",
+        "timestamp",
+        "status",
+    }
+
+    try:
+        if not updates:
+            return 0
+
+        invalid_fields = set(updates) - allowed_fields
+
+        if invalid_fields:
+            raise ValueError(
+                f"Unsupported update fields: {invalid_fields}"
+            )
+
+        fields = []
+        values = []
+
+        for field, value in updates.items():
+            fields.append(f"{field} = ?")
+            values.append(value)
+
+        values.append(transaction_id)
+
+        query = f"""
+            UPDATE transactions
+            SET {", ".join(fields)}
+            WHERE transaction_id = ?
+        """
+
+        cursor = connection.execute(query, values)
+
+        connection.commit()
+
+        return cursor.rowcount
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        connection.close()
+
+
+def fetch_transaction_by_id(transaction_id: str):
+    connection = get_connection()
+
+    try:
+        cursor = connection.execute(
+            """
+            SELECT *
+            FROM transactions
+            WHERE transaction_id = ?
+            """,
+            (transaction_id,)
+        )
+
+        transaction = cursor.fetchone()
+
+        if transaction is None:
+            return None
+
+        return dict(transaction)
+
+    finally:
+        connection.close()
